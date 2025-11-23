@@ -11,7 +11,7 @@ using namespace std;
 string read_from_file(const string& filename) {
     ifstream file(filename);
     if (!file.is_open()) {
-        throw runtime_error("Ошибка: не удалось открыть файл " + filename);
+        throw runtime_error("Error: cannot open file " + filename);
     }
 
     string expression;
@@ -19,7 +19,7 @@ string read_from_file(const string& filename) {
     file.close();
 
     if (expression.empty()) {
-        throw runtime_error("Ошибка: файл пустой");
+        throw runtime_error("Error: file is empty");
     }
 
     return expression;
@@ -33,7 +33,7 @@ struct Node {
     Node(int val) : value(val), left(nullptr), right(nullptr) {}
 };
 
-class binary_tree {
+class BinaryTree {
 private:
     Node* root;
 
@@ -122,17 +122,17 @@ private:
     }
 
 public:
-    binary_tree() : root(nullptr) {}
+    BinaryTree() : root(nullptr) {}
 
-    ~binary_tree() {
+    ~BinaryTree() {
         clear(root);
     }
 
     bool parse(const string& expression) {
-        cout << "Парсим выражение: " << expression << endl;
+        cout << "Parsing expression: " << expression << endl;
 
         if (expression.empty()) {
-            cout << "Ошибка: пустая строка!" << endl;
+            cout << "Error: empty string!" << endl;
             return false;
         }
 
@@ -142,7 +142,7 @@ public:
             else if (c == ')') bracket_count--;
         }
         if (bracket_count != 0) {
-            cout << "Ошибка: неправильные скобки!" << endl;
+            cout << "Error: incorrect brackets!" << endl;
             return false;
         }
 
@@ -151,13 +151,13 @@ public:
         root = parse_expression(expression, index, error);
 
         if (error || index != expression.length()) {
-            cout << "Ошибка парсинга!" << endl;
+            cout << "Parsing error!" << endl;
             clear(root);
             root = nullptr;
             return false;
         }
 
-        cout << "Дерево успешно построено!" << endl;
+        cout << "Tree built successfully!" << endl;
         return true;
     }
 
@@ -168,7 +168,7 @@ public:
     }
 
     void print() {
-        cout << "Обход в глубину: ";
+        cout << "DFS traversal: ";
         auto values = depth_first_traversal();
         for (int val : values) {
             cout << val << " ";
@@ -196,7 +196,6 @@ private:
         return node ? node->height : 0;
     }
 
-  
     int get_balance(AVLNode* node) {
         return node ? get_height(node->left) - get_height(node->right) : 0;
     }
@@ -270,7 +269,7 @@ private:
             node->right = insert(node->right, value);
         }
         else {
-            return node; 
+            return node;
         }
 
         return balance_node(node);
@@ -468,73 +467,73 @@ public:
 };
 
 int main() {
-    setlocale(0, "");
-    cout << "Лабораторная работа: Деревья " << endl;
+    setlocale(LC_ALL, "en_US.UTF-8");
+    cout << "Lab Work: Trees" << endl;
 
     try {
         string expression = read_from_file("test_data.txt");
-        cout << "Исходное выражение: " << expression << endl;
+        cout << "Input expression: " << expression << endl;
 
-        cout << "\nШаг 1: Обычное бинарное дерево" << endl;
-        binary_tree binaryTree;
+        cout << "\nStep 1: Binary Tree" << endl;
+        BinaryTree binaryTree;
         if (binaryTree.parse(expression)) {
             binaryTree.print();
         }
         else {
-            cout << "Ошибка построения обычного дерева!" << endl;
+            cout << "Error building binary tree!" << endl;
             return 1;
         }
 
-        cout << "\nШаг 2: АВЛ дерево" << endl;
+        cout << "\nStep 2: AVL Tree" << endl;
         AVLTree avlTree;
         avlTree.buildFromBinaryTree(binaryTree.getRoot());
-        cout << "АВЛ дерево построено! Высота: " << avlTree.get_tree_height() << endl;
+        cout << "AVL Tree built! Height: " << avlTree.get_tree_height() << endl;
 
-        cout << "\nШаг 3: Обходы АВЛ дерева" << endl;
+        cout << "\nStep 3: AVL Tree Traversals" << endl;
 
-        cout << "1. В ширину: ";
+        cout << "1. Breadth-first: ";
         auto bfs = avlTree.breadth_first_traversal();
         for (int val : bfs) cout << val << " ";
         cout << endl;
 
-        cout << "2. В глубину Pre-order: ";
+        cout << "2. Depth-first Pre-order: ";
         auto pre = avlTree.depth_first_pre_order();
         for (int val : pre) cout << val << " ";
         cout << endl;
 
-        cout << "3. В глубину In-order: ";
+        cout << "3. Depth-first In-order: ";
         auto in = avlTree.depth_first_in_order();
         for (int val : in) cout << val << " ";
         cout << endl;
 
-        cout << "4. В глубину Post-order: ";
+        cout << "4. Depth-first Post-order: ";
         auto post = avlTree.depth_first_post_order();
         for (int val : post) cout << val << " ";
         cout << endl;
 
-        cout << "\nШаг 4: Операции АВЛ дерева " << endl;
+        cout << "\nStep 4: AVL Tree Operations" << endl;
 
         int searchValue = 5;
-        cout << "Поиск " << searchValue << ": "
-            << (avlTree.search(searchValue) ? "найдено" : "не найдено") << endl;
+        cout << "Search " << searchValue << ": "
+            << (avlTree.search(searchValue) ? "found" : "not found") << endl;
 
         int insertValue = 12;
-        cout << "Вставка " << insertValue << endl;
+        cout << "Insert " << insertValue << endl;
         avlTree.insert(insertValue);
 
-        cout << "Поиск " << insertValue << " после вставки: "
-            << (avlTree.search(insertValue) ? "найдено" : "не найдено") << endl;
+        cout << "Search " << insertValue << " after insert: "
+            << (avlTree.search(insertValue) ? "found" : "not found") << endl;
 
-        cout << "Обход In-order после вставки: ";
+        cout << "In-order traversal after insert: ";
         auto inAfter = avlTree.depth_first_in_order();
         for (int val : inAfter) cout << val << " ";
         cout << endl;
 
-        cout << "Удаление " << insertValue << endl;
+        cout << "Remove " << insertValue << endl;
         avlTree.remove(insertValue);
 
-        cout << "Поиск " << insertValue << " после удаления: "
-            << (avlTree.search(insertValue) ? "найдено" : "не найдено") << endl;
+        cout << "Search " << insertValue << " after remove: "
+            << (avlTree.search(insertValue) ? "found" : "not found") << endl;
 
     }
     catch (const exception& e) {
@@ -542,6 +541,6 @@ int main() {
         return 1;
     }
 
-    cout << "\nПрограмма завершена успешно" << endl;
+    cout << "\nProgram completed successfully" << endl;
     return 0;
 }
